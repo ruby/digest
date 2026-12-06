@@ -13,8 +13,14 @@ module TestDigestRactor
   Data1 = "abc"
   Data2 = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"
 
+  # Command line arguments for the child ruby processes.  Pass the load
+  # path, as assert_separately does, since assert_in_out_err does not.
+  def self.child_ruby_args
+    $:.map {|l| "-I#{l}"}
+  end
+
   def test_s_hexdigest
-    assert_in_out_err([], <<-"end;", ["true", "true"], [])
+    assert_in_out_err(TestDigestRactor.child_ruby_args, <<-"end;", ["true", "true"], [])
       class Ractor
         alias value take
       end unless Ractor.method_defined? :value # compat with Ruby 3.4 and olders
@@ -33,6 +39,20 @@ module TestDigestRactor
         puts r.value == hexdigest
       end
     end;
+  end
+
+  class TestChildLoadPath < Test::Unit::TestCase
+    # The child processes must load the digest library under test, not the
+    # one bundled with the running Ruby.
+    def test_child_loads_the_same_digest
+      pattern = %r{/digest\.#{Regexp.quote(RbConfig::CONFIG["DLEXT"])}\z}
+      parent = $".grep(pattern)
+      assert_equal 1, parent.size, parent.inspect
+      assert_in_out_err(TestDigestRactor.child_ruby_args, <<-"end;", parent, [])
+        require "digest"
+        puts $".grep(#{pattern.inspect})
+      end;
+    end
   end
 
   class TestMD5Ractor < Test::Unit::TestCase
