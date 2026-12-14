@@ -10,14 +10,32 @@
 #include "md5.h"
 #endif
 
+static int
+rb_digest_md5_init(void *ctx)
+{
+    return MD5_Init((MD5_CTX *)ctx);
+}
+
+static void
+rb_digest_md5_update(void *ctx, unsigned char *ptr, size_t size)
+{
+    MD5_Update((MD5_CTX *)ctx, ptr, size);
+}
+
+static int
+rb_digest_md5_finish(void *ctx, unsigned char *ptr)
+{
+    return MD5_Finish((MD5_CTX *)ctx, ptr);
+}
+
 static const rb_digest_metadata_t md5 = {
     RUBY_DIGEST_API_VERSION,
     MD5_DIGEST_LENGTH,
     MD5_BLOCK_LENGTH,
     sizeof(MD5_CTX),
-    (rb_digest_hash_init_func_t)MD5_Init,
-    (rb_digest_hash_update_func_t)MD5_Update,
-    (rb_digest_hash_finish_func_t)MD5_Finish,
+    rb_digest_md5_init,
+    rb_digest_md5_update,
+    rb_digest_md5_finish,
 };
 
 /*

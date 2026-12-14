@@ -5,14 +5,32 @@
 #include "../digest.h"
 #include "crc32.h"
 
+static int
+rb_digest_crc32_init(void *ctx)
+{
+    return CRC32_Init((CRC32_CTX *)ctx);
+}
+
+static void
+rb_digest_crc32_update(void *ctx, unsigned char *ptr, size_t size)
+{
+    CRC32_Update((CRC32_CTX *)ctx, ptr, size);
+}
+
+static int
+rb_digest_crc32_finish(void *ctx, unsigned char *ptr)
+{
+    return CRC32_Finish((CRC32_CTX *)ctx, ptr);
+}
+
 static const rb_digest_metadata_t crc32 = {
     RUBY_DIGEST_API_VERSION,
     CRC32_DIGEST_LENGTH,
     CRC32_BLOCK_LENGTH,
     sizeof(CRC32_CTX),
-    (rb_digest_hash_init_func_t)CRC32_Init,
-    (rb_digest_hash_update_func_t)CRC32_Update,
-    (rb_digest_hash_finish_func_t)CRC32_Finish,
+    rb_digest_crc32_init,
+    rb_digest_crc32_update,
+    rb_digest_crc32_finish,
 };
 
 /*

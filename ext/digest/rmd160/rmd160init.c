@@ -5,14 +5,32 @@
 #include "../digest.h"
 #include "rmd160.h"
 
+static int
+rb_digest_rmd160_init(void *ctx)
+{
+    return RMD160_Init((RMD160_CTX *)ctx);
+}
+
+static void
+rb_digest_rmd160_update(void *ctx, unsigned char *ptr, size_t size)
+{
+    RMD160_Update((RMD160_CTX *)ctx, ptr, size);
+}
+
+static int
+rb_digest_rmd160_finish(void *ctx, unsigned char *ptr)
+{
+    return RMD160_Finish((RMD160_CTX *)ctx, ptr);
+}
+
 static const rb_digest_metadata_t rmd160 = {
     RUBY_DIGEST_API_VERSION,
     RMD160_DIGEST_LENGTH,
     RMD160_BLOCK_LENGTH,
     sizeof(RMD160_CTX),
-    (rb_digest_hash_init_func_t)RMD160_Init,
-    (rb_digest_hash_update_func_t)RMD160_Update,
-    (rb_digest_hash_finish_func_t)RMD160_Finish,
+    rb_digest_rmd160_init,
+    rb_digest_rmd160_update,
+    rb_digest_rmd160_finish,
 };
 
 /*

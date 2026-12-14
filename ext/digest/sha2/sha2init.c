@@ -12,14 +12,29 @@
 #define FOREACH_BITLEN(func)	func(256) func(384) func(512)
 
 #define DEFINE_ALGO_METADATA(bitlen) \
+static int \
+rb_digest_sha##bitlen##_init(void *ctx) \
+{ \
+    return SHA##bitlen##_Init((SHA##bitlen##_CTX *)ctx); \
+} \
+static void \
+rb_digest_sha##bitlen##_update(void *ctx, unsigned char *ptr, size_t size) \
+{ \
+    SHA##bitlen##_Update((SHA##bitlen##_CTX *)ctx, ptr, size); \
+} \
+static int \
+rb_digest_sha##bitlen##_finish(void *ctx, unsigned char *ptr) \
+{ \
+    return SHA##bitlen##_Finish((SHA##bitlen##_CTX *)ctx, ptr); \
+} \
 static const rb_digest_metadata_t sha##bitlen = { \
     RUBY_DIGEST_API_VERSION, \
     SHA##bitlen##_DIGEST_LENGTH, \
     SHA##bitlen##_BLOCK_LENGTH, \
     sizeof(SHA##bitlen##_CTX), \
-    (rb_digest_hash_init_func_t)SHA##bitlen##_Init, \
-    (rb_digest_hash_update_func_t)SHA##bitlen##_Update, \
-    (rb_digest_hash_finish_func_t)SHA##bitlen##_Finish, \
+    rb_digest_sha##bitlen##_init, \
+    rb_digest_sha##bitlen##_update, \
+    rb_digest_sha##bitlen##_finish, \
 };
 
 FOREACH_BITLEN(DEFINE_ALGO_METADATA)
