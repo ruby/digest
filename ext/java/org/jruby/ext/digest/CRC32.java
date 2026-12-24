@@ -121,7 +121,7 @@ public class CRC32 implements Library {
 
         @JRubyMethod()
         public IRubyObject block_length() {
-            return RubyFixnum.newFixnum(getRuntime(), 8);
+            return RubyFixnum.newFixnum(getRuntime(), 1);
         }
     }
 }
