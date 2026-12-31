@@ -79,6 +79,8 @@ bubblebabble_str_new(VALUE str_digest)
 
     p[j] = 'x';
 
+    RB_GC_GUARD(str_digest);
+
     return str;
 }
 
