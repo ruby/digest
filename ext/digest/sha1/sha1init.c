@@ -9,14 +9,32 @@
 #include "sha1.h"
 #endif
 
+static int
+rb_digest_sha1_init(void *ctx)
+{
+    return SHA1_Init((SHA1_CTX *)ctx);
+}
+
+static void
+rb_digest_sha1_update(void *ctx, unsigned char *ptr, size_t size)
+{
+    SHA1_Update((SHA1_CTX *)ctx, ptr, size);
+}
+
+static int
+rb_digest_sha1_finish(void *ctx, unsigned char *ptr)
+{
+    return SHA1_Finish((SHA1_CTX *)ctx, ptr);
+}
+
 static const rb_digest_metadata_t sha1 = {
     RUBY_DIGEST_API_VERSION,
     SHA1_DIGEST_LENGTH,
     SHA1_BLOCK_LENGTH,
     sizeof(SHA1_CTX),
-    (rb_digest_hash_init_func_t)SHA1_Init,
-    (rb_digest_hash_update_func_t)SHA1_Update,
-    (rb_digest_hash_finish_func_t)SHA1_Finish,
+    rb_digest_sha1_init,
+    rb_digest_sha1_update,
+    rb_digest_sha1_finish,
 };
 
 /*
